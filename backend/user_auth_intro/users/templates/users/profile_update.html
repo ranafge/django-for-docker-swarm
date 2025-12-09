@@ -1,0 +1,22 @@
+{% load static %}
+
+<h2>Update Profile</h2>
+
+<form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <h3>Account Info</h3>
+    {{ u_form.as_p }}
+
+    <h3>Profile Info</h3>
+    {{ p_form.as_p }}
+
+    <button type="submit">Save Changes</button>
+</form>
+
+
+{% if user.profile.profile_picture %}
+    <img src="{{ user.profile.profile_picture.url }}" width="150" alt="Profile Picture">
+{% else %}
+    <img src="{% static 'images/default_profile.png' %}" width="150" alt="Default Profile">
+{% endif %}

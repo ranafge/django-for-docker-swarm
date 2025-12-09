@@ -1,0 +1,44 @@
+# -------------------------
+# Base Image
+# -------------------------
+FROM python:3.11-slim
+
+# -------------------------
+# Environment setup
+# -------------------------
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+# -------------------------
+# Install system packages
+# -------------------------
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    libpq-dev \
+    && apt-get clean
+
+# -------------------------
+# Set work directory
+# -------------------------
+WORKDIR /usr/src/app
+
+# -------------------------
+# Copy requirements and install
+# -------------------------
+COPY  user_auth_intro/requirements.txt /usr/src/app/
+RUN pip install --no-cache-dir -r requirements.txt
+
+# -------------------------
+# Copy project files
+# -------------------------
+COPY user_auth_intro /usr/src/app/
+
+# -------------------------
+# Expose port
+# -------------------------
+EXPOSE 8000
+
+# -------------------------
+# Default command (overridden by docker-compose)
+# -------------------------
+CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]

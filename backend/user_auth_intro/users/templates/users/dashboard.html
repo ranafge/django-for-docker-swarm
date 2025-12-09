@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<div style="max-width: 600px; margin: 20px auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px; background-color: #f9f9f9;">
+    <h2 style="text-align: center; color: #333;">Hello, {{ user.username|default:"Guest" }}!</h2>
+    <hr style="border-top: 1px solid #ccc;">
+
+    {% if user.is_authenticated %}
+        <div style="text-align: center; margin-bottom: 15px;">
+            {% include "registration/_logout.html" %}
+            <div style="margin-top: 10px;">
+                <a href="{% url 'password_change' %}">Change Password</a> |
+                <a href="{% url 'profile_update' %}">Edit Profile</a> |
+                <a href="{% url 'delete_user' %}" style="color:red;">Delete Account</a>
+            </div>
+        </div>
+    {% else %}
+        <div style="text-align: center; margin-bottom: 15px;">
+            <a href="{% url 'login' %}">Login</a> |
+            <a href="{% url 'sign_up' %}">Sign Up</a>
+        </div>
+    {% endif %}
+
+    {% if user.is_authenticated and user.profile %}
+        <div style="text-align: center; margin-top: 20px;">
+            {% if user.profile.profile_picture %}
+                <img src="{{ user.profile.profile_picture.url }}" 
+                     alt="Profile Picture" 
+                     style="width:150px; height:150px; object-fit:cover; border-radius:50%; border: 3px solid #4CAF50; padding: 3px;">
+            {% else %}
+                <img src="{% static 'images/default_profile.png' %}" 
+                     alt="Default Profile Picture" 
+                     style="width:150px; height:150px; object-fit:cover; border-radius:50%; border: 3px solid #4CAF50; padding: 3px;">
+            {% endif %}
+        </div>
+
+        <div style="margin-top: 15px; text-align: left; padding: 0 20px;">
+            <p><strong>Email:</strong> {{ user.email }}</p>
+            <p><strong>Phone:</strong> {{ user.profile.phone|default:"Not added" }}</p>
+            <p><strong>Bio:</strong> {{ user.profile.bio|default:"No bio provided" }}</p>
+        </div>
+
+    {% elif not user.is_authenticated %}
+        <p style="text-align:center; color:#666;">Please login to view your profile details.</p>
+    {% endif %}
+
+</div>
+
+{% endblock content %}
