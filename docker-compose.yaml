@@ -39,7 +39,7 @@ services:
       DATABASE_NAME: ${POSTGRES_DB:-mydb}
       DATABASE_USER: ${POSTGRES_USER:-rana}
       DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-mypassword}
-      DATABASE_HOST: db
+      DATABASE_HOST: ${DATABASE_HOST:-db}
       DATABASE_PORT: 5432
       REDIS_HOST: redis
       REDIS_PORT: 6379
@@ -50,7 +50,10 @@ services:
       - media_data:/usr/src/app/media
       - static_data:/usr/src/app/static
     ports:
-      - "8000:8000"
+      - target: 8000
+        published: 8000
+        mode: ingress
+      
     depends_on:
       - db
       - redis
@@ -58,7 +61,10 @@ services:
       - app-network
     deploy:
       mode: replicated
-      replicas: 3
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
 
   frontend:
     build:
@@ -66,14 +72,16 @@ services:
       dockerfile: Dockerfile.frontend
     image: 127.0.0.1:5000/myfrontend:latest
     ports:
-      - "3000:80"
+      - target: 80
+        published: 3000
+        mode: ingress
     depends_on:
       - backend
     networks:
       - app-network
     deploy:
       mode: replicated
-      replicas: 2
+      replicas: 3
 
 volumes:
   db_data:
